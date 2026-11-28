@@ -9,44 +9,22 @@
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
     html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
-    body {
-      background: #101525;
-      font-family: Georgia, "Times New Roman", serif;
-    }
+    body { background: #101525; font-family: Georgia, "Times New Roman", serif; }
     canvas { display: block; width: 100%; height: 100%; }
     .caption {
-      position: fixed;
-      left: clamp(20px, 5vw, 72px);
-      bottom: clamp(22px, 5vh, 58px);
-      color: rgba(255, 242, 219, .84);
-      text-shadow: 0 2px 18px rgba(10, 12, 21, .75);
-      pointer-events: none;
-      animation: appear 2.4s ease both;
+      position: fixed; left: clamp(20px, 5vw, 72px); bottom: clamp(22px, 5vh, 58px);
+      color: rgba(255, 242, 219, .84); text-shadow: 0 2px 18px rgba(10, 12, 21, .75);
+      pointer-events: none; animation: appear 2.4s ease both;
     }
-    .caption small {
-      display: block;
-      margin-bottom: 9px;
-      color: rgba(255, 210, 145, .82);
-      font: 10px/1.2 Arial, sans-serif;
-      letter-spacing: .28em;
-      text-transform: uppercase;
-    }
-    .caption h1 {
-      margin: 0;
-      font-size: clamp(25px, 4vw, 48px);
-      font-weight: 400;
-      letter-spacing: .025em;
-    }
+    .caption small { display: block; margin-bottom: 9px; color: rgba(255, 210, 145, .82); font: 10px/1.2 Arial, sans-serif; letter-spacing: .28em; text-transform: uppercase; }
+    .caption h1 { margin: 0; font-size: clamp(25px, 4vw, 48px); font-weight: 400; letter-spacing: .025em; }
     @keyframes appear { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     @media (prefers-reduced-motion: reduce) { .caption { animation: none; } }
   </style>
 </head>
 <body>
   <canvas id="scene" aria-label="Две фигуры обнимаются на тихой заснеженной улице под тёплым фонарём"></canvas>
-  <div class="caption" aria-hidden="true">
-    <small>Зимний вечер · тихий снег</small>
-    <h1>Рядом теплее</h1>
-  </div>
+  <div class="caption" aria-hidden="true"><small>Зимний вечер · тихий снег</small><h1>Рядом теплее</h1></div>
   <script>
     (() => {
       const canvas = document.getElementById('scene');
@@ -55,52 +33,37 @@
       let width = 0, height = 0, scale = 1, flakes = [];
 
       function resize() {
-        width = window.innerWidth;
-        height = window.innerHeight;
+        width = window.innerWidth; height = window.innerHeight;
         scale = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(width * scale);
-        canvas.height = Math.round(height * scale);
+        canvas.width = Math.round(width * scale); canvas.height = Math.round(height * scale);
         ctx.setTransform(scale, 0, 0, scale, 0, 0);
         flakes = Array.from({ length: Math.max(75, Math.floor(width * height / 8500)) }, () => ({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: .6 + Math.random() * 2.1,
-          speed: .18 + Math.random() * .52,
-          drift: (Math.random() - .5) * .32,
-          alpha: .25 + Math.random() * .58,
-          blur: Math.random() > .78
+          x: Math.random() * width, y: Math.random() * height, r: .6 + Math.random() * 2.1,
+          speed: .18 + Math.random() * .52, drift: (Math.random() - .5) * .32,
+          alpha: .25 + Math.random() * .58, blur: Math.random() > .78
         }));
       }
 
       function ellipse(x, y, rx, ry, color, blur = 0) {
-        ctx.save();
-        if (blur) ctx.filter = `blur(${blur}px)`;
-        ctx.fillStyle = color;
-        ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
+        ctx.save(); if (blur) ctx.filter = `blur(${blur}px)`;
+        ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
 
       function drawBuilding(x, y, w, h, shade, side = 1) {
-        ctx.fillStyle = shade;
-        ctx.fillRect(x, y, w, h);
-        ctx.fillStyle = 'rgba(20, 25, 39, .42)';
-        ctx.beginPath();
+        ctx.fillStyle = shade; ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = 'rgba(20, 25, 39, .42)'; ctx.beginPath();
         ctx.moveTo(x, y); ctx.lineTo(x + w * .5, y - h * .11); ctx.lineTo(x + w, y); ctx.closePath(); ctx.fill();
-        // Faint old-fashioned windows, deliberately softened in the distance.
         for (let row = 0; row < 5; row++) for (let col = 0; col < Math.max(2, Math.floor(w / 28)); col++) {
-          const wx = x + 10 + col * ((w - 20) / Math.max(1, Math.floor(w / 28)));
-          const wy = y + 18 + row * 31;
+          const wx = x + 10 + col * ((w - 20) / Math.max(1, Math.floor(w / 28))), wy = y + 18 + row * 31;
           if (wy < y + h - 15) {
             ctx.fillStyle = (row + col + side) % 5 === 0 ? 'rgba(235, 177, 105, .21)' : 'rgba(118, 145, 169, .12)';
-            ctx.fillRect(wx, wy, 7, 12);
-            ctx.fillRect(wx - 1, wy + 5, 9, 1);
+            ctx.fillRect(wx, wy, 7, 12); ctx.fillRect(wx - 1, wy + 5, 9, 1);
           }
         }
       }
 
       function drawTree(x, ground, size, alpha = 1) {
-        ctx.save(); ctx.globalAlpha = alpha;
-        ctx.strokeStyle = '#202a37'; ctx.lineWidth = Math.max(2, size * .055);
+        ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = '#202a37'; ctx.lineWidth = Math.max(2, size * .055);
         ctx.beginPath(); ctx.moveTo(x, ground); ctx.lineTo(x, ground - size); ctx.stroke();
         for (let i = 0; i < 4; i++) {
           const yy = ground - size * (.35 + i * .16), span = size * (.24 - i * .025);
@@ -111,49 +74,49 @@
 
       function drawPerson(x, ground, s, coat, hat = false, facing = 1) {
         ctx.save(); ctx.translate(x, ground); ctx.scale(s, s);
-        // Boots and legs
         ctx.fillStyle = '#151923';
         ctx.beginPath(); ctx.moveTo(-9, -38); ctx.lineTo(-7, -4); ctx.lineTo(-17, 0); ctx.lineTo(-1, 0); ctx.lineTo(1, -35); ctx.closePath(); ctx.fill();
         ctx.beginPath(); ctx.moveTo(6, -37); ctx.lineTo(12, -3); ctx.lineTo(3, 0); ctx.lineTo(20, 0); ctx.lineTo(15, -39); ctx.closePath(); ctx.fill();
-        // Long coat
         ctx.fillStyle = coat;
         ctx.beginPath(); ctx.moveTo(-12, -91); ctx.quadraticCurveTo(-20, -86, -19, -68); ctx.lineTo(-23, -35); ctx.quadraticCurveTo(0, -28, 22, -36); ctx.lineTo(17, -72); ctx.quadraticCurveTo(18, -88, 8, -93); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = 'rgba(226, 211, 190, .16)'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(0, -87); ctx.lineTo(1, -38); ctx.stroke();
-        // Neck and head
+        ctx.strokeStyle = 'rgba(226, 211, 190, .16)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -87); ctx.lineTo(1, -38); ctx.stroke();
         ctx.fillStyle = '#25242a'; ctx.fillRect(-4, -101, 9, 13);
         ctx.fillStyle = '#24232a'; ctx.beginPath(); ctx.ellipse(1, -108, 11, 14, -.08, 0, Math.PI * 2); ctx.fill();
-        if (hat) {
-          ctx.fillStyle = '#171a22'; ctx.beginPath(); ctx.roundRect(-12, -124, 24, 11, 3); ctx.fill();
-          ctx.fillRect(-14, -115, 28, 3);
-        } else {
-          ctx.fillStyle = '#28232a'; ctx.beginPath(); ctx.moveTo(-13, -117); ctx.quadraticCurveTo(0, -131, 14, -115); ctx.lineTo(9, -111); ctx.lineTo(-11, -112); ctx.fill();
-        }
-        // Arms angled inward for a gentle embrace.
-        ctx.strokeStyle = coat; ctx.lineWidth = 9; ctx.lineCap = 'round';
-        ctx.beginPath();
+        if (hat) { ctx.fillStyle = '#171a22'; ctx.beginPath(); ctx.roundRect(-12, -124, 24, 11, 3); ctx.fill(); ctx.fillRect(-14, -115, 28, 3); }
+        else { ctx.fillStyle = '#28232a'; ctx.beginPath(); ctx.moveTo(-13, -117); ctx.quadraticCurveTo(0, -131, 14, -115); ctx.lineTo(9, -111); ctx.lineTo(-11, -112); ctx.fill(); }
+        ctx.strokeStyle = coat; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath();
         if (facing > 0) { ctx.moveTo(12, -83); ctx.quadraticCurveTo(24, -77, 12, -67); }
         else { ctx.moveTo(-12, -83); ctx.quadraticCurveTo(-25, -77, -10, -68); }
-        ctx.stroke();
+        ctx.stroke(); ctx.restore();
+      }
+
+      function drawCar(x, y, s, color, direction, time) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(direction * s, s);
+        ctx.globalAlpha = y < height * .56 ? .34 : .92;
+        ellipse(0, 8, 34, 7, 'rgba(12, 15, 22, .45)', 3);
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.moveTo(-38, 0); ctx.quadraticCurveTo(-34, -9, -19, -11); ctx.lineTo(-8, -22); ctx.quadraticCurveTo(-4, -26, 8, -26); ctx.lineTo(20, -20); ctx.lineTo(29, -10); ctx.quadraticCurveTo(39, -8, 40, 1); ctx.lineTo(40, 8); ctx.lineTo(-38, 8); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#1a2633'; ctx.beginPath(); ctx.moveTo(-7, -21); ctx.lineTo(7, -21); ctx.lineTo(17, -13); ctx.lineTo(-16, -13); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(210, 225, 224, .24)'; ctx.fillRect(-13, -20, 18, 6);
+        ctx.fillStyle = '#111722';
+        ctx.beginPath(); ctx.arc(-24, 7, 7, 0, Math.PI * 2); ctx.arc(25, 7, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#bdc5ca'; ctx.beginPath(); ctx.arc(-24, 7, 3, 0, Math.PI * 2); ctx.arc(25, 7, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff0b2'; ctx.fillRect(direction > 0 ? 34 : -40, -7, 5, 5);
+        ctx.fillStyle = 'rgba(255, 226, 145, .09)';
+        if (direction > 0) ellipse(52, -5, 19 + Math.sin(time) * 2, 7, 'rgba(255, 225, 145, .10)', 5);
         ctx.restore();
       }
 
       function drawScene(time) {
-        const t = time * .001;
-        const horizon = height * .48;
-        const ground = height * .84;
-        const cx = width * .51;
-
+        const t = time * .001, horizon = height * .48, ground = height * .84, cx = width * .51;
         const sky = ctx.createLinearGradient(0, 0, 0, height);
         sky.addColorStop(0, '#111827'); sky.addColorStop(.48, '#20283a'); sky.addColorStop(1, '#303442');
         ctx.fillStyle = sky; ctx.fillRect(0, 0, width, height);
 
-        // Hazy glow behind the street and a distant, quiet vanishing point.
         let haze = ctx.createRadialGradient(cx, horizon + 18, 5, cx, horizon + 18, width * .58);
         haze.addColorStop(0, 'rgba(225, 175, 117, .20)'); haze.addColorStop(1, 'rgba(225, 175, 117, 0)');
         ctx.fillStyle = haze; ctx.fillRect(0, 0, width, height);
 
-        // Old buildings framing the lane.
         ctx.save(); ctx.filter = 'blur(2.1px)';
         drawBuilding(-width * .03, horizon - 36, width * .29, height * .47, '#202839', 0);
         drawBuilding(width * .74, horizon - 8, width * .32, height * .49, '#202638', 1);
@@ -161,88 +124,71 @@
         drawBuilding(width * .77, horizon + 35, width * .13, height * .29, '#283044', 3);
         ctx.restore();
 
-        // Snowy road: broad perspective wedge with soft lamplight reflection.
-        ctx.fillStyle = '#b9b9b6';
-        ctx.beginPath(); ctx.moveTo(cx - width * .06, horizon + 10); ctx.lineTo(cx + width * .06, horizon + 10); ctx.lineTo(width * 1.16, height); ctx.lineTo(-width * .16, height); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#b9b9b6'; ctx.beginPath(); ctx.moveTo(cx - width * .06, horizon + 10); ctx.lineTo(cx + width * .06, horizon + 10); ctx.lineTo(width * 1.16, height); ctx.lineTo(-width * .16, height); ctx.closePath(); ctx.fill();
         const roadShade = ctx.createLinearGradient(0, horizon, 0, height);
         roadShade.addColorStop(0, 'rgba(48, 54, 68, .28)'); roadShade.addColorStop(.38, 'rgba(31, 39, 53, .12)'); roadShade.addColorStop(1, 'rgba(25, 31, 44, .47)');
         ctx.fillStyle = roadShade; ctx.fillRect(0, horizon, width, height - horizon);
-        // Pale, uneven snow patches.
         for (let i = 0; i < 38; i++) {
           const yy = horizon + 15 + ((i * 73) % Math.max(1, height - horizon));
           const spread = ((yy - horizon) / (height - horizon)) * width * .55;
-          const xx = cx + Math.sin(i * 19.7) * spread;
-          ellipse(xx, yy, 8 + yy / height * 26, 1.5 + yy / height * 4, 'rgba(231, 231, 224, .15)', 2);
+          ellipse(cx + Math.sin(i * 19.7) * spread, yy, 8 + yy / height * 26, 1.5 + yy / height * 4, 'rgba(231, 231, 224, .15)', 2);
         }
 
-        // Trees and snow-laden branches at the edges.
-        drawTree(width * .18, ground - 20, height * .31, .76);
-        drawTree(width * .83, ground - 12, height * .34, .82);
-        drawTree(width * .29, horizon + height * .12, height * .14, .43);
-        drawTree(width * .72, horizon + height * .14, height * .16, .43);
+        drawTree(width * .18, ground - 20, height * .31, .76); drawTree(width * .83, ground - 12, height * .34, .82);
+        drawTree(width * .29, horizon + height * .12, height * .14, .43); drawTree(width * .72, horizon + height * .14, height * .16, .43);
         for (let i = 0; i < 30; i++) {
-          const x = (i * 97 + 21) % width;
-          const y = horizon + ((i * 47) % Math.max(1, Math.floor(height * .43)));
+          const x = (i * 97 + 21) % width, y = horizon + ((i * 47) % Math.max(1, Math.floor(height * .43)));
           if (x < width * .34 || x > width * .68) ellipse(x, y, 4 + (i % 5), 1.2, 'rgba(225, 230, 235, .28)', 1);
         }
 
-        // Distant passersby, barely more than silhouettes in the mist.
         for (let i = 0; i < 5; i++) {
-          const px = cx + (i - 2) * (width * .026);
-          const py = horizon + 30 + (i % 2) * 5;
-          ctx.save(); ctx.globalAlpha = .32; ctx.fillStyle = '#151a25';
-          ctx.beginPath(); ctx.ellipse(px, py - 8, 2.2, 3, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillRect(px - 2, py - 5, 4, 10); ctx.restore();
+          const px = cx + (i - 2) * (width * .026), py = horizon + 30 + (i % 2) * 5;
+          ctx.save(); ctx.globalAlpha = .32; ctx.fillStyle = '#151a25'; ctx.beginPath(); ctx.ellipse(px, py - 8, 2.2, 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(px - 2, py - 5, 4, 10); ctx.restore();
         }
 
-        // Tall antique streetlamp and its warm pool of light.
         const lx = cx + width * .105, ly = horizon + height * .02;
         const glow = ctx.createRadialGradient(lx, ly + 4, 2, lx, ly + 4, height * .34);
         glow.addColorStop(0, 'rgba(255, 198, 117, .29)'); glow.addColorStop(.38, 'rgba(245, 177, 100, .10)'); glow.addColorStop(1, 'rgba(245, 177, 100, 0)');
         ctx.fillStyle = glow; ctx.fillRect(lx - height * .34, ly - height * .3, height * .68, height * .68);
-        ctx.strokeStyle = '#171b24'; ctx.lineWidth = Math.max(3, width * .0035);
-        ctx.beginPath(); ctx.moveTo(lx, ly + 9); ctx.lineTo(lx, ground - 7); ctx.stroke();
+        ctx.strokeStyle = '#171b24'; ctx.lineWidth = Math.max(3, width * .0035); ctx.beginPath(); ctx.moveTo(lx, ly + 9); ctx.lineTo(lx, ground - 7); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(lx - 15, ly + 12); ctx.quadraticCurveTo(lx - 13, ly - 7, lx, ly - 7); ctx.lineTo(lx + 13, ly - 3); ctx.stroke();
-        ctx.fillStyle = '#24232a'; ctx.fillRect(lx - 12, ly - 12, 24, 19);
-        ctx.fillStyle = '#ffdb9c'; ctx.fillRect(lx - 8, ly - 9, 16, 13);
+        ctx.fillStyle = '#24232a'; ctx.fillRect(lx - 12, ly - 12, 24, 19); ctx.fillStyle = '#ffdb9c'; ctx.fillRect(lx - 8, ly - 9, 16, 13);
         ellipse(lx, ly - 3, 23, 24, 'rgba(255, 198, 112, .20)', 9);
 
-        // The couple: close silhouettes, slightly offset to read clearly as an embrace.
-        const figureScale = Math.min(width / 900, height / 620) * 1.08;
-        const pairY = ground + Math.sin(t * .7) * 1.2;
+        // Slow distant traffic: each car loops through a different lane.
+        if (!reducedMotion) {
+          const farProgress = (t * 5 + 15) % (width + 160);
+          drawCar(farProgress - 80, horizon + height * .12, Math.max(.28, height / 2200), '#4d5d69', 1, t);
+          const farBack = width + 80 - ((t * 3.2 + 260) % (width + 160));
+          drawCar(farBack, horizon + height * .15, Math.max(.24, height / 2400), '#37434e', -1, t);
+        } else {
+          drawCar(width * .32, horizon + height * .12, Math.max(.28, height / 2200), '#4d5d69', 1, 0);
+          drawCar(width * .69, horizon + height * .15, Math.max(.24, height / 2400), '#37434e', -1, 0);
+        }
+
+        const figureScale = Math.min(width / 900, height / 620) * 1.08, pairY = ground + (reducedMotion ? 0 : Math.sin(t * .7) * 1.2);
         ellipse(cx, ground + 1, 68 * figureScale, 8 * figureScale, 'rgba(13, 17, 26, .4)', 5);
         drawPerson(cx - 16 * figureScale, pairY, figureScale, '#252630', true, 1);
         drawPerson(cx + 18 * figureScale, pairY + 1, figureScale * .92, '#302932', false, -1);
-        // A faint amber edge from the lamp separates the figures from the street.
-        ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .2;
-        ctx.strokeStyle = '#dca76e'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(cx - 28 * figureScale, pairY - 83 * figureScale); ctx.quadraticCurveTo(cx - 40 * figureScale, pairY - 62 * figureScale, cx - 25 * figureScale, pairY - 39 * figureScale); ctx.stroke();
-        ctx.restore();
+        ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .2; ctx.strokeStyle = '#dca76e'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(cx - 28 * figureScale, pairY - 83 * figureScale); ctx.quadraticCurveTo(cx - 40 * figureScale, pairY - 62 * figureScale, cx - 25 * figureScale, pairY - 39 * figureScale); ctx.stroke(); ctx.restore();
 
-        // Slow layered snowfall, with larger blurred flakes close to the lens.
         for (const flake of flakes) {
           flake.y += reducedMotion ? 0 : flake.speed * (flake.blur ? 1.15 : 1);
           flake.x += reducedMotion ? 0 : flake.drift + Math.sin(t * .35 + flake.y * .012) * .12;
           if (flake.y > height + 8) { flake.y = -8; flake.x = Math.random() * width; }
-          if (flake.x < -8) flake.x = width + 8;
-          if (flake.x > width + 8) flake.x = -8;
-          ctx.save(); ctx.globalAlpha = flake.alpha;
-          if (flake.blur) ctx.filter = `blur(${flake.r * .85}px)`;
-          ctx.fillStyle = '#fffaf1';
-          ctx.beginPath(); ctx.arc(flake.x, flake.y, flake.blur ? flake.r * 2.2 : flake.r, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
+          if (flake.x < -8) flake.x = width + 8; if (flake.x > width + 8) flake.x = -8;
+          ctx.save(); ctx.globalAlpha = flake.alpha; if (flake.blur) ctx.filter = `blur(${flake.r * .85}px)`;
+          ctx.fillStyle = '#fffaf1'; ctx.beginPath(); ctx.arc(flake.x, flake.y, flake.blur ? flake.r * 2.2 : flake.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         }
 
-        // Soft vignette for a quiet cinematic finish.
         const vignette = ctx.createRadialGradient(width * .5, height * .48, height * .2, width * .5, height * .5, Math.max(width, height) * .75);
         vignette.addColorStop(0, 'rgba(8, 12, 23, 0)'); vignette.addColorStop(1, 'rgba(7, 10, 19, .48)');
         ctx.fillStyle = vignette; ctx.fillRect(0, 0, width, height);
         if (!reducedMotion) requestAnimationFrame(drawScene);
       }
 
-      resize();
-      window.addEventListener('resize', resize, { passive: true });
-      requestAnimationFrame(drawScene);
+      resize(); window.addEventListener('resize', resize, { passive: true }); requestAnimationFrame(drawScene);
     })();
   </script>
 </body>
